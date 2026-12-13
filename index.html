@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MinuteKiosk - Pay per minute on Fiber</title>
+<style>
+:root{--ink:#17201a;--paper:#f6f1e3;--card:#fffdf4;--accent:#0e7a4f;--amber:#e8a13a;--line:#d8cfb4;--muted:#5c665e}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:var(--paper);color:var(--ink)}
+.mono{font-family:ui-monospace,Menlo,monospace}header{display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;border-bottom:2px solid var(--ink)}
+.logo{font-weight:700;font-size:22px;letter-spacing:.02em}.logo span{color:var(--accent)}
+nav a{color:var(--ink);margin-left:18px;text-decoration:none;font-size:15px}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);padding:12px 22px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.btn.alt{background:var(--accent)}
+main{max-width:1120px;margin:auto;padding:0 5vw}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;padding:64px 0 48px;align-items:center}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.02;margin:0 0 18px}h2{font-size:34px;margin:0 0 14px}
+.lede{font-size:20px;line-height:1.5;color:#33403a}
+.ticket{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:24px;box-shadow:8px 8px 0 var(--amber);position:relative}
+.ticket:before,.ticket:after{content:"";position:absolute;width:26px;height:26px;background:var(--paper);border:2px solid var(--ink);border-radius:50%;top:46%}
+.ticket:before{left:-15px}.ticket:after{right:-15px}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+section{padding:44px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{margin-top:0}.muted{color:var(--muted)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+label{display:block;font-size:14px;margin:14px 0 6px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+#invoice{word-break:break-all;background:#17201a;color:#b9f0d2;padding:14px;border-radius:8px;font-size:12px;min-height:44px}
+.timer{font-size:64px;font-variant-numeric:tabular-nums;text-align:center;margin:10px 0}
+.pill{display:inline-block;padding:4px 12px;border:1px solid var(--accent);color:var(--accent);border-radius:999px;font-size:13px}
+footer{padding:36px 5vw;border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:800px){.hero,.grid{grid-template-columns:1fr}nav a{margin-left:10px}}
+</style></head><body>
+<header><div class="logo">Minute<span>Kiosk</span></div><nav><a href="#how">How it works</a><a href="#market">Market</a><a href="#docs">Docs</a><a href="#roadmap">Roadmap</a><a href="#app" class="btn alt">Launch App</a></nav></header>
+<main>
+<div class="hero"><div>
+<span class="pill">Built on Fiber Network testnet</span>
+<h1>Rent time by the minute. Pay by the minute.</h1>
+<p class="lede">Small kiosks rent WiFi, printers, game consoles and desks in short bursts. Card fees eat a five minute sale. MinuteKiosk lets a customer pay a Fiber invoice for exactly the minutes they use, and the session clock only moves when payment settles.</p>
+<p><a class="btn" href="#app">Start a meter</a> <a class="btn alt" href="#how">See the flow</a></p>
+<p class="muted mono" id="tip">CKB testnet tip: loading</p>
+</div>
+<div class="ticket"><h3 class="mono">SESSION TICKET</h3>
+<div class="row"><span>Service</span><b>Console rental, seat 3</b></div>
+<div class="row"><span>Rate</span><b>2 CKB / minute</b></div>
+<div class="row"><span>Paid</span><b>10 minutes</b></div>
+<div class="row"><span>Settlement</span><b>Fiber invoice</b></div>
+<div class="row"><span>Status</span><b style="color:var(--accent)">Clock running</b></div>
+<p class="muted">No account. No card minimum. Top up one minute at a time.</p></div></div>
+
+<section id="how"><h2>How it works</h2><div class="grid">
+<div class="card"><h3>1. Merchant sets a meter</h3><p>Pick a service and a price per minute. The kiosk screen shows a fresh Fiber invoice for the minutes the customer wants.</p></div>
+<div class="card"><h3>2. Customer pays the invoice</h3><p>Payment travels over a Fiber payment channel on CKB. It settles in seconds and costs a fraction of a cent, so tiny top ups stay worth taking.</p></div>
+<div class="card"><h3>3. The clock extends</h3><p>MinuteKiosk polls the merchant node for the invoice status. Paid means minutes are added. Unpaid means the seat stays locked. Nothing runs on trust.</p></div>
+</div></section>
+
+<section id="market"><h2>Who this is for</h2>
+<p class="lede">Internet cafes, print shops, game rental stalls and coworking desks across Southeast Asia already sell time in small slices. Their problem is not demand. It is collecting small amounts without cash handling, coin boxes or card fees that dwarf the sale.</p>
+<table><tr><th>Service</th><th>Typical slice</th><th>Why Fiber fits</th></tr>
+<tr><td>WiFi access</td><td>15 to 60 minutes</td><td>Instant unlock, no signup form</td></tr>
+<tr><td>Console rental</td><td>30 to 120 minutes</td><td>Top up mid game without stopping</td></tr>
+<tr><td>Print and scan</td><td>Per job, per minute of machine time</td><td>Pay before the pages come out</td></tr>
+<tr><td>Coworking desk</td><td>1 to 4 hours</td><td>Extend by the minute, no day pass waste</td></tr></table></section>
+
+<section id="app"><h2>Launch App</h2>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<div class="card"><h3>Merchant meter</h3>
+<label>Service name</label><input id="svc" value="Console rental, seat 3">
+<label>Price per minute (CKB)</label><input id="rate" type="number" value="2" min="0.01" step="0.01">
+<label>Minutes to sell</label><input id="mins" type="number" value="10" min="1">
+<label>Merchant Fiber node RPC</label><input id="rpc" value="http://127.0.0.1:8227">
+<p><button class="btn" id="create">Create Fiber invoice</button></p>
+<p class="muted" id="nodeinfo">Node status: not checked yet. The hosted page talks to a Fiber node you run, because Fiber RPC must never be exposed publicly with spending keys.</p>
+<div id="invoice" class="mono">Invoice will appear here.</div>
+<p><button class="btn alt" id="copy">Copy invoice</button> <span class="muted" id="invstatus"></span></p>
+</div>
+<div class="card"><h3>Session clock</h3>
+<div class="timer mono" id="clock">00:00</div>
+<p style="text-align:center" class="muted" id="clockstate">Locked. Waiting for a settled invoice.</p>
+<div class="row"><span>Total paid this session</span><b id="paid">0 CKB</b></div>
+<div class="row"><span>Minutes credited</span><b id="credited">0</b></div>
+<div class="row"><span>Invoice status</span><b id="status">none</b></div>
+<p class="muted">Demo honesty: invoice creation and status polling are real Fiber RPC calls. If no node is reachable from your browser, the app says so and credits nothing. It never fakes a payment.</p>
+</div></div></section>
+
+<section id="docs"><h2>Docs</h2>
+<p>Run a Fiber testnet node, fund it from the Nervos Pudge faucet, open a channel to a public testnet relay, then point the merchant meter at your node RPC. The app calls <span class="mono">node_info</span>, <span class="mono">new_invoice</span> and <span class="mono">get_invoice</span>. Amounts are sent in shannons, currency <span class="mono">Fibt</span> on testnet.</p>
+<p class="muted">Public testnet relays: bottle and bracer on fiber.channel, minimum channel funding 500 CKB. Full setup is in the repository README.</p></section>
+
+<section id="roadmap"><h2>Roadmap</h2><div class="grid">
+<div class="card"><h3>Now</h3><p>Merchant meter, real invoices, session clock, testnet channels between two local nodes.</p></div>
+<div class="card"><h3>Next</h3><p>QR display for walk up customers, multi seat dashboard, daily settlement report for the shop owner.</p></div>
+<div class="card"><h3>Later</h3><p>Stablecoin pricing in local currency, hosted LSP onboarding so a kiosk needs no server, mainnet pilot with three shops.</p></div>
+</div></section>
+
+<section><h2>FAQ</h2>
+<p><b>Why not just take cash?</b> Cash needs change, a till and trust at the counter. A meter that only runs on settled payment removes all three.</p>
+<p><b>What if the customer wants five more minutes?</b> They pay a new small invoice. The clock extends. That is the whole point of a payment channel.</p>
+<p><b>Is this mainnet?</b> No. This build runs on CKB testnet with test CKB from the faucet. No real money moves.</p></section>
+</main>
+<footer><span>MinuteKiosk, a Fiber Network product hackathon entry.</span><span class="muted">Testnet only. Built by Icharu.</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+let seconds=0,credited=0,paid=0,payHash=null,poll=null;
+setInterval(()=>{if(seconds>0){seconds--;}$("clock").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+$("clockstate").textContent=seconds>0?"Clock running. Paid time is being used.":"Locked. Waiting for a settled invoice.";},1000);
+async function rpc(method,params){
+ const r=await fetch($("rpc").value,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+ const d=await r.json(); if(d.error) throw new Error(JSON.stringify(d.error)); return d.result;
+}
+$("create").onclick=async()=>{
+ try{
+  const info=await rpc("node_info",[]);
+  $("nodeinfo").textContent="Node "+info.version+" pubkey "+info.pubkey.slice(0,18)+"...";
+  const mins=+$("mins").value, rate=+$("rate").value, amount=Math.round(mins*rate*1e8);
+  const pre=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const inv=await rpc("new_invoice",[{amount:"0x"+amount.toString(16),currency:"Fibt",description:$("svc").value+" "+mins+" minutes",payment_preimage:"0x"+pre,expiry:"0xe10"}]);
+  $("invoice").textContent=inv.invoice_address||JSON.stringify(inv);
+  payHash=(inv.invoice&&inv.invoice.data&&inv.invoice.data.payment_hash)||null;
+  $("status").textContent="open"; $("invstatus").textContent="Waiting for payment.";
+  clearInterval(poll);
+  poll=setInterval(async()=>{ try{
+    const got=await rpc("get_invoice",[payHash]);
+    const st=(got.status||"").toString();
+    $("status").textContent=st;
+    if(/paid|received/i.test(st)){clearInterval(poll);seconds+=mins*60;credited+=mins;paid+=mins*rate;
+      $("credited").textContent=credited;$("paid").textContent=paid+" CKB";$("invstatus").textContent="Settled. Minutes credited.";}
+  }catch(e){}},3000);
+ }catch(e){ $("invstatus").textContent="Node unreachable from this browser: "+e.message+". Nothing was credited."; $("status").textContent="unreachable"; }
+};
+$("copy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("invoice").textContent);
+fetch("https://testnet.ckbapp.dev/",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"get_tip_block_number",params:[]})})
+ .then(r=>r.json()).then(d=>{$("tip").textContent="CKB testnet tip: block "+parseInt(d.result,16).toLocaleString();})
+ .catch(()=>{$("tip").textContent="CKB testnet tip: unavailable from this browser";});
+</script></body></html>
