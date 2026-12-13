@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MinuteKiosk Docs - Run a meter on Fiber</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="logo" href="index.html">Minute<span>Kiosk</span></a>
+<nav><a href="index.html">Home</a><a href="index.html#how">How it works</a><a href="index.html#roadmap">Roadmap</a><a class="btn alt" href="app.html">Launch App</a></nav></header>
+<main class="doc">
+<section style="border-top:0"><h2>Documentation</h2>
+<p class="lede">MinuteKiosk is a hosted interface plus a Fiber node you run. The page creates invoices and polls their status. Your node holds the keys, the channel and the money.</p>
+
+<h2>Architecture</h2>
+<table><tr><th>Piece</th><th>Where it runs</th><th>Job</th></tr>
+<tr><td>Hosted app</td><td>Static page, GitHub Pages</td><td>Meter UI, invoice display, session clock</td></tr>
+<tr><td>Merchant Fiber node</td><td>Your machine or shop server</td><td><code>node_info</code>, <code>new_invoice</code>, <code>get_invoice</code></td></tr>
+<tr><td>Payment channel</td><td>Fiber Network on CKB testnet</td><td>Settles each top-up in seconds</td></tr>
+<tr><td>CKB testnet</td><td>Nervos Pudge testnet</td><td>Channel funding and final settlement</td></tr></table>
+
+<h2>Run a merchant node</h2>
+<ol>
+<li>Download a Fiber node release (<code>fnn</code>) for your platform from the Fiber Network releases.</li>
+<li>Start it with a testnet config and a secret key password you keep private. The RPC listens on <code>127.0.0.1:8227</code> by default.</li>
+<li>Fund the node address from the <a href="https://faucet.nervos.org/">Nervos Pudge faucet</a>. Test CKB only, no real money.</li>
+<li>Open a channel to a public testnet relay or to your customer node. Public relays ask for a minimum channel funding of 500 CKB.</li>
+<li>Open the <a href="app.html">app</a>, point the RPC field at your node, and create an invoice.</li>
+</ol>
+<pre>fnn-cli -u http://127.0.0.1:8227 info node_info
+fnn-cli -u http://127.0.0.1:8237 channel open_channel \
+  --pubkey &lt;merchant pubkey&gt; --funding-amount 50000000000</pre>
+
+<h2>Invoice flow</h2>
+<p>The app sends amounts in shannons (1 CKB = 100,000,000 shannons) with currency <code>Fibt</code> on testnet, a random payment preimage, and a one-hour expiry. It then polls <code>get_invoice</code> every three seconds. Minutes are credited exactly once, when the status reports paid.</p>
+<pre>new_invoice { amount, currency: "Fibt", description,
+              payment_preimage, expiry }
+get_invoice [ payment_hash ] -&gt; { status }</pre>
+
+<h2>Security notes</h2>
+<ul>
+<li>Never expose Fiber RPC to the public internet. It can spend from your channels. Keep it on localhost or a private network.</li>
+<li>The hosted page holds no keys and cannot move funds. Worst case, a tampered page shows a wrong invoice, so verify the amount on the node for large sales.</li>
+<li>This build is testnet only. Do not point it at a mainnet node with real funds until the mainnet pilot ships.</li>
+</ul>
+
+<h2>Troubleshooting</h2>
+<details><summary>The app says node unreachable</summary><p>Check the node is running, the RPC address matches, and the browser is on the same machine or network as the node. A hosted HTTPS page calling a localhost HTTP node can be blocked by some browsers; running the page locally removes that block.</p></details>
+<details><summary>Invoice created but never paid</summary><p>The customer side needs a funded channel with a route to the merchant node. Check <code>list_channels</code> on both nodes and wait for the channel state to become ready before paying.</p></details>
+<details><summary>Clock did not extend</summary><p>The clock credits only on a paid status from your node. If the invoice expired, create a fresh one. Nothing is credited on trust.</p></details>
+</section>
+</main>
+<footer><span>MinuteKiosk Docs</span><span class="muted">Testnet only. <a href="https://github.com/dogsme/minutekiosk">Source</a></span></footer>
+</body></html>
